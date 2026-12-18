@@ -483,3 +483,11 @@
 .ui-icon-file-empty[data-b48-ext="xml"], .ui-icon-file-empty[data-b48-ext="toml"] { --b48-ext-bg: #c77a15; }
 .ui-icon-file-empty[data-b48-ext="sql"], .ui-icon-file-empty[data-b48-ext="sh"], .ui-icon-file-empty[data-b48-ext="py"],
 .ui-icon-file-empty[data-b48-ext="js"], .ui-icon-file-empty[data-b48-ext="ts"], .ui-icon-file-empty[data-b48-ext="go"] { --b48-ext-bg: #8250df; }
+
+/* Chat sidebar loading skeleton: shapes are light SVG images inside dark blocks */
+:root[data-b48-theme="1"] [class^="bx-im-sidebar-skeleton__"]:not(.bx-im-sidebar-skeleton__container):not(.bx-im-sidebar-skeleton__block) {
+  filter: invert(.88) hue-rotate(180deg);
+}
+/* Portal right panel skeleton */
+:root[data-b48-theme="1"] .right-sidebar-skeleton__header { background-color: rgba(255, 255, 255, .06) !important; }
+:root[data-b48-theme="1"] .right-sidebar-skeleton__chat { background-color: rgba(255, 255, 255, .04) !important; }

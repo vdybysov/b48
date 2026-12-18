@@ -6,3 +6,11 @@ chrome.storage.sync.get(DEFAULTS, (s) => {
     box.addEventListener('change', () => chrome.storage.sync.set({ [key]: box.checked }));
   }
 });
+
+// Native helper status (links from the app window -> default browser)
+chrome.runtime.sendMessage({ type: 'b48:helper-status' }, (res) => {
+  const el = document.getElementById('helper');
+  el.textContent = res && res.installed
+    ? 'Ссылки из окна приложения открываются в браузере по умолчанию.'
+    : 'Чтобы ссылки из окна приложения открывались в браузере по умолчанию, установите помощник: sh native/install.sh';
+});

@@ -1,0 +1,43 @@
+#!/bin/sh
+# B48 helper: opens a URL in the system default browser.
+# Chrome Native Messaging host. Chrome starts it per message and talks over stdin/stdout:
+# each message is a 4-byte little-endian length followed by that many bytes of JSON.
+# Request: {"url":"https://..."}   Response: {"ok":true} or {"ok":false}
+# Only http(s) URLs are opened; nothing else is executed.
+
+reply() {
+  # 4-byte length prefix (messages here are short, < 256 bytes)
+  len=$(printf '%s' "$1" | wc -c | tr -d ' ')
+  printf "$(printf '\\%03o\\000\\000\\000' "$len")%s" "$1"
+}
+
+len=$(dd bs=1 count=4 2>/dev/null | od -An -tu4 | tr -d ' \n')
+[ -n "$len" ] && [ "$len" -gt 0 ] && [ "$len" -lt 65536 ] || { reply '{"ok":false}'; exit 0; }
+msg=$(dd bs=1 count="$len" 2>/dev/null)
+
+case "$msg" in
+  *'"ping"'*) reply '{"ok":true,"pong":true}'; exit 0 ;;
+esac
+
+url=$(printf '%s' "$msg" | sed -n 's/.*"url":"\([^"\\]*\)".*/\1/p')
+case "$url" in
+  http://*|https://*)
+    # No spaces, quotes or control characters: the extension sends a normalized URL
+    if printf '%s' "$url" | grep -q '[[:space:]"`$\\]'; then reply '{"ok":false}'; exit 0; fi
+    if /usr/bin/open "$url" >/dev/null 2>&1; then
+      reply '{"ok":true}'
+      # macOS keeps focus on Chrome when a background process (us) opens a URL, so ask the
+      # default browser to come forward explicitly.
+      bid=$(/usr/bin/plutil -convert json -o - \
+        "$HOME/Library/Preferences/com.apple.LaunchServices/com.apple.launchservices.secure.plist" 2>/dev/null \
+        | tr '{' '\n' | grep '"LSHandlerURLScheme":"https"' \
+        | sed -n 's/.*"LSHandlerRoleAll":"\([A-Za-z0-9.-]*\)".*/\1/p' | head -n 1)
+      if [ -n "$bid" ]; then
+        /usr/bin/osascript -e "tell application id \"$bid\" to activate" >/dev/null 2>&1 &
+      fi
+    else
+      reply '{"ok":false}'
+    fi
+    ;;
+  *) reply '{"ok":false}' ;;
+esac

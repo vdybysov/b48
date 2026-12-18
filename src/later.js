@@ -168,8 +168,16 @@
   try { folder = sessionStorage.getItem('b48:folder') || ''; } catch (e) { /* blocked */ }
   let switching = false;
 
+  // Bitrix changed the folder markup: the item used to be a <button>; now it is a <div> holding a
+  // <button class="…-item__button"> (plus a "⋯" menu button). Copy whichever layout the native items use.
+  const nativeHasInnerButton = () => !!document.querySelector(
+    '.bx-im-messenger-folder-panel__item:not(.b48-folder) > .bx-im-messenger-folder-panel-item__button');
+
   function folderButton(cls, iconName, title, aria) {
-    const btn = el('button', 'bx-im-messenger-folder-panel__item --focus-visible b48-folder ' + cls);
+    const nested = nativeHasInnerButton();
+    const item = el(nested ? 'div' : 'button', 'bx-im-messenger-folder-panel__item b48-folder ' + cls + (nested ? '' : ' --focus-visible'));
+    const btn = nested ? el('button', 'bx-im-messenger-folder-panel-item__button --focus-visible') : item;
+    if (nested) item.appendChild(btn);
     btn.type = 'button';
     btn.title = aria;
     btn.setAttribute('aria-label', aria);
@@ -183,7 +191,7 @@
     counter.style.display = 'none';
     btn.appendChild(counter);
     btn.appendChild(el('div', 'bx-im-messenger-folder-panel-item__title --ellipsis', title));
-    return btn;
+    return item;
   }
   // muted = true draws the counter gray, like Bitrix does for muted chats
   function setCount(btn, n, muted = false) {
@@ -238,7 +246,11 @@
     try { sessionStorage.setItem('b48:folder', key); } catch (e) { /* blocked */ }
     if (key) {
       const all = document.querySelector('.bx-im-messenger-folder-panel__item[data-folder-code="all"]');
-      if (all && !all.classList.contains('--selected')) { switching = true; all.click(); switching = false; }
+      if (all && !all.classList.contains('--selected')) {
+        switching = true;
+        (all.querySelector('.bx-im-messenger-folder-panel-item__button') || all).click();
+        switching = false;
+      }
       document.querySelector('.bx-im-list-base__scroll-container, .bx-im-list-container-folder-all__elements')?.scrollTo?.(0, 0);
     }
     applyFolder();

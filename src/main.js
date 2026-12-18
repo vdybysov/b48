@@ -254,6 +254,25 @@
     });
   }
 
+  // ---- external links from the app window -> default browser (see bridge.js, native/) ----
+  {
+    const standalone = () => {
+      if (document.documentElement.dataset.b48ForceApp === '1') return true;
+      try { return !window.top.matchMedia('(display-mode: browser)').matches; } catch (e) { return false; }
+    };
+    const origOpen = window.open;
+    window.open = function (url, ...rest) {
+      try {
+        const u = url && new URL(String(url), location.href);
+        if (u && standalone() && /^https?:$/.test(u.protocol) && u.hostname !== location.hostname) {
+          window.postMessage({ type: 'b48:open-external', url: u.href }, location.origin);
+          return null;
+        }
+      } catch (e) { /* fall through */ }
+      return origOpen.call(this, url, ...rest);
+    };
+  }
+
   // ---- pasting formatted text ----
   // Clipboard HTML (Claude, Cursor, VS Code, browsers, Docs) becomes Markdown in the input,
   // which then goes out as BBCode like anything typed.

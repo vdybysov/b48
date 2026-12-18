@@ -2,9 +2,11 @@
   "manifest_version": 3,
   "name": "B48 — тёмная тема и удобства для Битрикс24",
   "short_name": "B48",
-  "version": "0.10.3",
+  "version": "0.11.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAy4RZFpB4pbkKFHPTENcnKgcmXiXG2nWZhc7FjWHm9sUueqSkTSsfFLGs+pQGWno3kJc84xlZszO69aMUakYq6jYmzApX3C3gsSKLPTOKoPiWQBGsI3AX2IoSFYCyEpItpX4UN/j6IDrmUtatis+ZfWeVKm5LsMP61kvF0CCdfg8iELHEQQRKWAJ3RJHty6O3b0IihtAfaCOmwdQMJKai3QtJ+sI1MjMR9Pcqv2VVh8JAwWIwI8bClhNqH+5l6GerM175ttKJqG3udxtLM5RZP+PcFh7dR611I5uC43M0whCK2qp0X5BcdL95Ji3FsdB/LzCk4LJlLUNygZDDTof8MQIDAQAB",
   "description": "Тёмная тема для всего портала, Markdown в сообщениях, вставка с форматированием, папки «Личные» и «Чаты», «Отложить на потом», тихое чтение.",
   "permissions": [
+    "nativeMessaging",
     "storage"
   ],
   "action": {
